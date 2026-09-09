@@ -1,0 +1,6 @@
+{
+  "name": "전생 & 심리테스트",
+  "description": "무의식 심층 상태, 현실 사회생활력(페르소나), 전생 맞추기, 연애 애착 유형, 내면의 빌런, 부자 DNA 등 흥미진진한 인기 심리테스트 모음",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

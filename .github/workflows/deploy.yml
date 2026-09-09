@@ -1,0 +1,45 @@
+# main 푸시 → 빌드 → Cloudflare Workers 배포.
+# 로컬에서 `wrangler deploy`를 직접 쏘지 않는다. 두 경로를 섞으면 CI 검증을 건너뛴 배포가 섞인다.
+name: Deploy to Cloudflare Workers
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# 연속 푸시 시 오래된 배포가 새 배포를 덮어쓰지 않게 한 번에 하나만 돌린다.
+concurrency:
+  group: deploy-funny-noluga
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type-check
+        run: npm run lint
+
+      # vite가 dist/를 굽고, wrangler.jsonc의 assets.directory가 그 dist/를 집어간다.
+      - name: Build
+        run: npm run build
+
+      # GEMINI_API_KEY는 여기서 주입하지 않는다 — 빌드 타임이 아니라 Worker 런타임 시크릿이라
+      # `wrangler secret put`으로 따로 등록해야 하고, deploy는 기존 시크릿을 지우지 않는다.
+      - name: Deploy
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy

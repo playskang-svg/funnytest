@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "funny-noluga",
+  "main": "worker.ts",
+  "compatibility_date": "2026-09-08",
+  "compatibility_flags": ["nodejs_compat"],
+  "routes": [
+    { "pattern": "funytest.noluga.com", "custom_domain": true },
+    { "pattern": "funnytest.noluga.com", "custom_domain": true },
+    { "pattern": "funny.noluga.com", "custom_domain": true }
+  ],
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS"
+  },
+  "observability": {
+    "enabled": true
+  }
+}
