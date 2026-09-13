@@ -1,0 +1,57 @@
+{
+  "site": "funnytest",
+  "label": "퍼니테스트",
+  "domain": "funnytest.noluga.com",
+  "repo": "playskang-svg/funnytest",
+  "scannedAt": "2026-09-13T04:58:43.458Z",
+  "pagesCrawled": 1,
+  "sitemapUrls": 0,
+  "externalChecked": 0,
+  "summary": {
+    "critical": 1,
+    "high": 1,
+    "medium": 1,
+    "low": 1
+  },
+  "occurrences": 4,
+  "findings": [
+    {
+      "severity": "critical",
+      "kind": "client-rendered-shell",
+      "page": "https://funnytest.noluga.com",
+      "bodyChars": 0,
+      "links": 0,
+      "note": "HTML에 본문도 링크도 없다. 검색엔진이 빈 페이지로 본다. 사전렌더링이 필요하다"
+    },
+    {
+      "severity": "high",
+      "kind": "no-sitemap",
+      "page": "https://funnytest.noluga.com",
+      "note": "sitemap.xml이 없다. 색인 제출과 고아 문서 판정의 기준선이 사라진다"
+    },
+    {
+      "severity": "medium",
+      "kind": "no-h1",
+      "page": "https://funnytest.noluga.com",
+      "note": "h1이 없다. 문서 주제가 무엇인지 기계가 못 읽는다"
+    },
+    {
+      "severity": "low",
+      "kind": "no-canonical",
+      "page": "https://funnytest.noluga.com"
+    }
+  ],
+  "detail": {},
+  "autoFixable": [
+    "dead-internal-anchor",
+    "protocol-relative",
+    "trailing-double-slash",
+    "http-to-https",
+    "self-referencing-canonical"
+  ],
+  "reportOnly": [
+    "dead-external",
+    "redirect-chain",
+    "orphan-page"
+  ]
+}
