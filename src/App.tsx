@@ -10,10 +10,30 @@ import { allTests, getTestById } from './data/allTests';
 import { PsychologicalTest, TestResult, UserTestHistoryItem } from './types';
 import { Sparkles, HelpCircle, Heart, Share2, Compass, Shield, Flame } from 'lucide-react';
 
+const DEFAULT_TITLE = '전생 & 심리테스트';
+const DEFAULT_DESCRIPTION =
+  '무의식 심층 상태, 현실 사회생활력(페르소나), 전생 맞추기, 연애 애착 유형, 내면의 빌런, 부자 DNA 등 흥미진진한 인기 심리테스트 모음';
+
+// Deep link shape: /test/<testId>
+const getTestIdFromPath = (pathname: string): string | null => {
+  const match = pathname.match(/^\/test\/([^/]+)\/?$/);
+  return match ? decodeURIComponent(match[1]) : null;
+};
+
+const setMetaTag = (selector: string, content: string) => {
+  const el = document.querySelector(selector);
+  if (el) el.setAttribute('content', content);
+};
+
 export default function App() {
-  // Navigation & View state
-  const [currentView, setCurrentView] = useState<'home' | 'test' | 'result'>('home');
-  const [activeTest, setActiveTest] = useState<PsychologicalTest | null>(null);
+  // Navigation & View state, seeded from the current URL so a direct visit to
+  // /test/<id> (search engine click, shared link) lands on that test.
+  const initialTest = getTestIdFromPath(window.location.pathname);
+  const initialActiveTest = initialTest ? getTestById(initialTest) ?? null : null;
+  const [currentView, setCurrentView] = useState<'home' | 'test' | 'result'>(
+    initialActiveTest ? 'test' : 'home'
+  );
+  const [activeTest, setActiveTest] = useState<PsychologicalTest | null>(initialActiveTest);
   const [activeResult, setActiveResult] = useState<TestResult | null>(null);
 
   // Filters & search
@@ -77,11 +97,26 @@ export default function App() {
     }
   };
 
+  // Push a URL for the given view without triggering a full page reload,
+  // so each test gets a real, shareable, crawlable address.
+  const navigateTo = (path: string) => {
+    if (window.location.pathname !== path) {
+      window.history.pushState({}, '', path);
+    }
+  };
+
   // Start test
   const handleStartTest = (test: PsychologicalTest) => {
     setActiveTest(test);
     setActiveResult(null);
     setCurrentView('test');
+    navigateTo(`/test/${test.id}`);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleGoHome = () => {
+    setCurrentView('home');
+    navigateTo('/');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -103,9 +138,45 @@ export default function App() {
       setActiveResult(foundTest.results[item.resultId]);
       setCurrentView('result');
       setIsHistoryOpen(false);
+      navigateTo(`/test/${foundTest.id}`);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
+
+  // Sync state with the URL when the user hits the browser back/forward buttons.
+  useEffect(() => {
+    const handlePopState = () => {
+      const testId = getTestIdFromPath(window.location.pathname);
+      const test = testId ? getTestById(testId) : undefined;
+      if (test) {
+        setActiveTest(test);
+        setActiveResult(null);
+        setCurrentView('test');
+      } else {
+        setActiveTest(null);
+        setActiveResult(null);
+        setCurrentView('home');
+      }
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  // Keep the document title/description in sync with the active test for SEO.
+  useEffect(() => {
+    if (activeTest) {
+      document.title = `${activeTest.title} - ${DEFAULT_TITLE}`;
+      const description = activeTest.description || activeTest.subTitle;
+      setMetaTag('meta[name="description"]', description);
+      setMetaTag('meta[property="og:title"]', activeTest.title);
+      setMetaTag('meta[property="og:description"]', description);
+    } else {
+      document.title = DEFAULT_TITLE;
+      setMetaTag('meta[name="description"]', DEFAULT_DESCRIPTION);
+      setMetaTag('meta[property="og:title"]', DEFAULT_TITLE);
+      setMetaTag('meta[property="og:description"]', DEFAULT_DESCRIPTION);
+    }
+  }, [activeTest]);
 
   // Filtered test catalog
   const filteredTests = allTests.filter((test) => {
@@ -124,10 +195,7 @@ export default function App() {
       {/* Navigation Bar */}
       <Navbar
         currentView={currentView}
-        onNavigateHome={() => {
-          setCurrentView('home');
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }}
+        onNavigateHome={handleGoHome}
         onOpenHistory={() => setIsHistoryOpen(true)}
         onOpenAiReader={() => {
           setAiModalArchetype(activeResult?.name);
@@ -239,10 +307,7 @@ export default function App() {
           <QuizRunner
             test={activeTest}
             onComplete={handleCompleteQuiz}
-            onExit={() => {
-              setCurrentView('home');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
+            onExit={handleGoHome}
           />
         )}
 
@@ -254,10 +319,7 @@ export default function App() {
               setCurrentView('test');
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
-            onGoHome={() => {
-              setCurrentView('home');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
+            onGoHome={handleGoHome}
             onOpenAiChronicle={(archetypeName) => {
               setAiModalArchetype(archetypeName);
               setIsAiModalOpen(true);
