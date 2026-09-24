@@ -1,0 +1,67 @@
+{
+  "site": "funnytest",
+  "label": "퍼니테스트",
+  "domain": "funnytest.noluga.com",
+  "repo": "playskang-svg/funnytest",
+  "scannedAt": "2026-09-24T05:03:16.989Z",
+  "pagesCrawled": 2,
+  "sitemapUrls": 1,
+  "externalChecked": 0,
+  "summary": {
+    "critical": 1,
+    "medium": 3,
+    "low": 2
+  },
+  "occurrences": 6,
+  "findings": [
+    {
+      "severity": "critical",
+      "kind": "client-rendered-shell",
+      "page": "https://funnytest.noluga.com",
+      "bodyChars": 0,
+      "links": 0,
+      "note": "HTML에 본문도 링크도 없다. 검색엔진이 빈 페이지로 본다. 사전렌더링이 필요하다"
+    },
+    {
+      "severity": "medium",
+      "kind": "no-h1",
+      "page": "https://funnytest.noluga.com",
+      "note": "h1이 없다. 문서 주제가 무엇인지 기계가 못 읽는다"
+    },
+    {
+      "severity": "medium",
+      "kind": "no-h1",
+      "page": "https://funny.noluga.com",
+      "note": "h1이 없다. 문서 주제가 무엇인지 기계가 못 읽는다"
+    },
+    {
+      "severity": "medium",
+      "kind": "orphan-page",
+      "page": "https://funny.noluga.com",
+      "note": "사이트맵에는 있으나 내부 링크가 하나도 없다. 크롤러가 도달하기 어렵다"
+    },
+    {
+      "severity": "low",
+      "kind": "no-canonical",
+      "page": "https://funnytest.noluga.com"
+    },
+    {
+      "severity": "low",
+      "kind": "no-canonical",
+      "page": "https://funny.noluga.com"
+    }
+  ],
+  "detail": {},
+  "autoFixable": [
+    "dead-internal-anchor",
+    "protocol-relative",
+    "trailing-double-slash",
+    "http-to-https",
+    "self-referencing-canonical"
+  ],
+  "reportOnly": [
+    "dead-external",
+    "redirect-chain",
+    "orphan-page"
+  ]
+}
