@@ -30,7 +30,7 @@ concurrency:
 
 jobs:
   linkfix:
-    if: vars.AGENTS_ENABLED != 'false'
+    if: false  # 2026-11-15 사이트 제거(WO-261115-1757-dom-funny-remove): 워크플로 비활성화
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:

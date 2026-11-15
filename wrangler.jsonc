@@ -9,10 +9,6 @@
     { "pattern": "funnytest.noluga.com", "custom_domain": true },
     { "pattern": "funny.noluga.com", "custom_domain": true }
   ],
-  "assets": {
-    "directory": "./dist",
-    "binding": "ASSETS"
-  },
   "observability": {
     "enabled": true
   }
